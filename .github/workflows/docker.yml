@@ -6,6 +6,8 @@ on:
   push:
     branches:
       - main
+      - feat/tts-support-docker
+  workflow_dispatch: {}
 
 jobs:
   build:
@@ -37,7 +39,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_GITHUB_PAT }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       # Builds all the images in a single BuildKit session so that the stages
       # they share are only built once. Tags and caches are defined in the bake
@@ -67,22 +69,18 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_GITHUB_PAT }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       # Pushes to main get the 'latest' manifests, releases get the
       # release-specific ones.
       - name: Create manifests
         env:
           IMAGES: >-
-            ghcr.io/hoarder-app/hoarder-web
-            ghcr.io/karakeep-app/karakeep-web
-            ghcr.io/hoarder-app/hoarder-workers
-            ghcr.io/karakeep-app/karakeep-workers
-            ghcr.io/hoarder-app/hoarder-cli
-            ghcr.io/karakeep-app/karakeep-cli
-            ghcr.io/karakeep-app/karakeep-mcp
-            ghcr.io/hoarder-app/hoarder
-            ghcr.io/karakeep-app/karakeep
+            ghcr.io/yazdipour/karakeep-web
+            ghcr.io/yazdipour/karakeep-workers
+            ghcr.io/yazdipour/karakeep-cli
+            ghcr.io/yazdipour/karakeep-mcp
+            ghcr.io/yazdipour/karakeep
           TAGS: ${{ github.event_name == 'release' && format('{0} release', github.event.release.name) || 'latest' }}
         run: |
           set -euo pipefail
